@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бюджет</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --coral:#FF6B6B;--coral-l:#FFF0F0;--coral-d:#E84040;
+    --blue:#4D96FF;--blue-l:#EFF5FF;
+    --green:#6BCB77;--green-l:#EFFAF0;
+    --amber:#F4A535;--amber-l:#FEF8EE;
+    --purple:#9B59B6;--purple-l:#F8F0FD;
+    --teal:#1ABC9C;--teal-l:#EDFAF6;
+    --orange:#E67E22;--pink:#E91E8C;
+    --text:#1A1A2E;--text2:#6B7280;--text3:#9CA3AF;
+    --bg:#F4F6FA;--white:#FFFFFF;--border:#E5E9F2;
+    --shadow:0 1px 8px rgba(0,0,0,.06);
+    --shadow-m:0 8px 32px rgba(0,0,0,.12);
+    --r:16px;--rs:10px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+  nav{background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:66px;position:sticky;top:0;z-index:50;box-shadow:var(--shadow)}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo-ic{width:34px;height:34px;border-radius:9px;background:var(--coral);display:flex;align-items:center;justify-content:center}
+  .logo-txt{font-size:17px;font-weight:700;color:var(--text)}
+  .logo-txt span{color:var(--coral)}
+  .mnav{display:flex;align-items:center;gap:2px;background:var(--bg);border-radius:100px;padding:4px}
+  .mbtn{width:30px;height:30px;border-radius:100px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);transition:all .15s}
+  .mbtn:hover{background:var(--white);color:var(--text)}
+  #ml{font-size:14px;font-weight:600;min-width:148px;text-align:center}
+  .nav-r{display:flex;gap:10px}
+  .btn{display:flex;align-items:center;gap:6px;padding:9px 18px;border-radius:100px;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;transition:all .2s}
+  .bw{background:var(--white);color:var(--text);border:1.5px solid var(--border)}
+  .bw:hover{border-color:var(--coral);color:var(--coral)}
+  .bc{background:var(--coral);color:#fff}
+  .bc:hover{background:var(--coral-d);box-shadow:0 4px 14px rgba(255,107,107,.35)}
+
+  .layout{max-width:1340px;margin:0 auto;padding:28px 40px;display:grid;grid-template-columns:272px 1fr;gap:24px}
+  .sidebar{display:flex;flex-direction:column;gap:18px}
+  .panel{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+  .ptitle{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+
+  .mi{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:var(--rs);margin-bottom:5px;cursor:pointer;border:1.5px solid transparent;transition:all .15s}
+  .mi:hover{background:var(--bg)}
+  .mi.active{border-color:var(--coral);background:var(--coral-l)}
+  .av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+  .mn{font-size:13px;font-weight:600}
+  .ms{font-size:12px;color:var(--text2);margin-top:2px}
+  .mdel{opacity:0;background:none;border:none;cursor:pointer;padding:4px;border-radius:6px;display:flex;transition:all .15s;margin-left:auto;flex-shrink:0}
+  .mdel svg{color:var(--coral)}
+  .mi:hover .mdel{opacity:1}
+  .badd{width:100%;margin-top:8px;padding:9px;border-radius:var(--rs);border:1.5px dashed var(--border);background:transparent;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;color:var(--text2);display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+  .badd:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-l)}
+
+  .bamt{font-size:26px;font-weight:700;margin:4px 0}
+  .bsub{font-size:13px;color:var(--text2)}
+  .pw{height:8px;background:var(--bg);border-radius:100px;overflow:hidden;margin:12px 0 7px}
+  .pb{height:100%;border-radius:100px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .pm{display:flex;justify-content:space-between;font-size:12px;color:var(--text2)}
+
+  .content{display:flex;flex-direction:column;gap:22px}
+  .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .sc{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
+  .si{width:38px;height:38px;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;margin-bottom:11px}
+  .sl{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em}
+  .sv{font-size:24px;font-weight:700;margin-top:4px;line-height:1}
+  .sn{font-size:12px;color:var(--text3);margin-top:4px}
+
+  .cr{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .cp{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+  .ch{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin-bottom:18px}
+  .cw{position:relative;height:210px;display:flex;align-items:center;justify-content:center}
+  .cw canvas{max-height:210px}
+  .dl{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+  .dv{font-size:19px;font-weight:700}
+  .ds{font-size:11px;color:var(--text2);margin-top:2px}
+  .leg{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+  .lr{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)}
+  .ld{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .lv{margin-left:auto;font-weight:600;color:var(--text)}
+
+  .mbv{display:flex;flex-direction:column;gap:12px}
+  .mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+  .mmc{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);text-align:center}
+  .mmav{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;margin:0 auto 7px}
+  .mmn{font-size:14px;font-weight:700}
+  .mmt{font-size:12px;color:var(--text2);margin-top:2px;margin-bottom:12px}
+  .mmw{position:relative;height:140px;display:flex;align-items:center;justify-content:center}
+  .mmc2{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+  .mmc2 .v{font-size:15px;font-weight:700}
+  .mmc2 .s{font-size:10px;color:var(--text2)}
+
+  .ep{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+  .eh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+  .et{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+  .fps{display:flex;gap:7px;flex-wrap:wrap}
+  .fp{padding:6px 14px;border-radius:100px;font-size:12px;font-weight:600;border:1.5px solid var(--border);background:transparent;cursor:pointer;color:var(--text2);transition:all .15s;font-family:'Plus Jakarta Sans',sans-serif}
+  .fp.active{background:var(--coral);border-color:var(--coral);color:#fff}
+  .fp:hover:not(.active){border-color:var(--coral);color:var(--coral)}
+
+  .el{display:flex;flex-direction:column;gap:7px}
+  .ei{display:flex;align-items:center;gap:13px;padding:13px 15px;border-radius:var(--rs);border:1px solid transparent;background:var(--bg);transition:all .15s;animation:fu .22s ease}
+  @keyframes fu{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  .ei:hover{background:var(--white);border-color:var(--border);box-shadow:var(--shadow)}
+  .eci{width:38px;height:38px;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .eci svg{width:18px;height:18px}
+  .ein{flex:1;min-width:0}
+  .ename{font-size:14px;font-weight:600}
+  .emeta{font-size:12px;color:var(--text2);margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .ebadge{padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600}
+  .eamt{font-size:16px;font-weight:700;flex-shrink:0}
+  .edel{opacity:0;background:none;border:none;cursor:pointer;padding:6px;border-radius:6px;display:flex;transition:all .15s}
+  .edel:hover{background:var(--coral-l)}
+  .edel svg{color:var(--coral)}
+  .ei:hover .edel{opacity:1}
+  .empty{text-align:center;padding:48px 24px;color:var(--text2)}
+  .eic{width:52px;height:52px;border-radius:50%;background:var(--bg);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+
+  .ov{position:fixed;inset:0;z-index:100;background:rgba(26,26,46,.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s}
+  .ov.open{opacity:1;pointer-events:all}
+  .modal{background:var(--white);border-radius:22px;padding:34px;width:450px;max-width:95vw;box-shadow:var(--shadow-m);transform:translateY(14px) scale(.98);transition:transform .28s cubic-bezier(.4,0,.2,1);max-height:90vh;overflow-y:auto}
+  .ov.open .modal{transform:translateY(0) scale(1)}
+  .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+  .mt{font-size:19px;font-weight:700}
+  .mc{background:none;border:none;cursor:pointer;padding:6px;border-radius:8px;display:flex;color:var(--text2);transition:all .15s}
+  .mc:hover{background:var(--bg);color:var(--text)}
+  .fg{margin-bottom:16px}
+  .fl{display:block;font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+  .fi{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--rs);background:var(--white);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color .15s}
+  .fi:focus{border-color:var(--coral)}
+  .fi::placeholder{color:var(--text3)}
+  .cgrid{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}
+  .cs{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:transform .15s,border-color .15s}
+  .cs:hover{transform:scale(1.15)}
+  .cs.sel{border-color:var(--text)}
+  .iprev{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;margin-top:8px;border:2px solid var(--border);transition:background .2s}
+  .catg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}
+  .co{padding:11px 5px;border-radius:var(--rs);border:1.5px solid var(--border);background:transparent;cursor:pointer;text-align:center;transition:all .15s}
+  .co:hover{border-color:var(--coral);background:var(--coral-l)}
+  .co.sel{border-color:var(--coral);background:var(--coral-l)}
+  .co svg{width:20px;height:20px;display:block;margin:0 auto 5px}
+  .co span{font-size:10px;font-weight:600;color:var(--text2)}
+  .mf{display:flex;gap:10px;justify-content:flex-end;margin-top:26px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr;padding:14px}nav{padding:0 16px}.sg{grid-template-columns:1fr 1fr}.cr{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">
+    <div class="logo-ic">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    </div>
+    <div class="logo-txt">Бюджет<span>.</span></div>
+  </div>
+  <div class="mnav">
+    <button class="mbtn" onclick="chM(-1)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div id="ml">—</div>
+    <button class="mbtn" onclick="chM(1)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+  </div>
+  <div class="nav-r">
+    <button class="btn bw" onclick="openM('bm')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Бюджет</button>
+    <button class="btn bw" onclick="openM('mm')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Учасник</button>
+    <button class="btn bc" onclick="openM('em')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Витрата</button>
+  </div>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="panel">
+      <div class="ptitle"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Члени сім'ї</div>
+      <div id="mlist"></div>
+      <button class="badd" onclick="setAM('all')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Переглянути всіх</button>
+    </div>
+    <div class="panel">
+      <div class="ptitle"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Місячний бюджет</div>
+      <div class="bamt" id="bs">0 ₴</div>
+      <div class="bsub" id="bo">з 0 ₴</div>
+      <div class="pw"><div class="pb" id="bb" style="width:0%"></div></div>
+      <div class="pm"><span id="bp">0%</span><span id="bl">залишок 0 ₴</span></div>
+    </div>
+  </aside>
+
+  <div class="content">
+    <div class="sg">
+      <div class="sc"><div class="si" style="background:var(--coral-l)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--coral)" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="sl">Витрачено</div><div class="sv" id="st" style="color:var(--coral)">0 ₴</div><div class="sn" id="sm">цього місяця</div></div>
+      <div class="sc"><div class="si" style="background:var(--blue-l)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="sl">Операцій</div><div class="sv" id="sc2" style="color:var(--blue)">0</div><div class="sn">транзакцій</div></div>
+      <div class="sc"><div class="si" style="background:var(--amber-l)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div><div class="sl">Середній чек</div><div class="sv" id="sa" style="color:var(--amber)">0 ₴</div><div class="sn">на витрату</div></div>
+      <div class="sc"><div class="si" style="background:var(--purple-l)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></div><div class="sl">Найбільша</div><div class="sv" id="smx" style="color:var(--purple)">0 ₴</div><div class="sn" id="smc">—</div></div>
+    </div>
+
+    <div class="cr">
+      <div class="cp">
+        <div class="ch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--coral)" stroke-width="2" stroke-linecap="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>По категоріях</div>
+        <div class="cw"><canvas id="cc"></canvas><div class="dl"><div class="dv" id="ccv">—</div><div class="ds">всього</div></div></div>
+        <div class="leg" id="cl"></div>
+      </div>
+      <div class="cp" id="rp">
+        <div id="mv">
+          <div class="ch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>По учасниках</div>
+          <div class="cw"><canvas id="mc"></canvas><div class="dl"><div class="dv" id="mcv">—</div><div class="ds">учасників</div></div></div>
+          <div class="leg" id="ml2"></div>
+        </div>
+        <div id="bv" style="display:none">
+          <div class="ch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Бюджет учасника</div>
+          <div id="bvc"></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>Деталі по учасниках</div>
+      <div class="mg" id="mg"></div>
+    </div>
+
+    <div class="ep">
+      <div class="eh">
+        <div class="et"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Витрати</div>
+        <div class="fps" id="fps"></div>
+      </div>
+      <div class="el" id="el"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MEMBER -->
+<div class="ov" id="mm">
+  <div class="modal">
+    <div class="mh"><div class="mt">Додати учасника</div><button class="mc" onclick="closeM('mm')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="fg"><label class="fl">Ім'я</label><input class="fi" id="mn" placeholder="Наприклад: Сестра" oninput="upPrev()"/></div>
+    <div class="fg">
+      <label class="fl">Колір</label>
+      <div class="cgrid" id="cgrid">
+        <div class="cs sel" data-c="#FF6B6B" style="background:#FF6B6B" onclick="selC(this)"></div>
+        <div class="cs" data-c="#4D96FF" style="background:#4D96FF" onclick="selC(this)"></div>
+        <div class="cs" data-c="#6BCB77" style="background:#6BCB77" onclick="selC(this)"></div>
+        <div class="cs" data-c="#F4A535" style="background:#F4A535" onclick="selC(this)"></div>
+        <div class="cs" data-c="#9B59B6" style="background:#9B59B6" onclick="selC(this)"></div>
+        <div class="cs" data-c="#1ABC9C" style="background:#1ABC9C" onclick="selC(this)"></div>
+        <div class="cs" data-c="#E67E22" style="background:#E67E22" onclick="selC(this)"></div>
+        <div class="cs" data-c="#E91E8C" style="background:#E91E8C" onclick="selC(this)"></div>
+      </div>
+      <div class="iprev" id="ip">?</div>
+    </div>
+    <div class="mf"><button class="btn bw" onclick="closeM('mm')">Скасувати</button><button class="btn bc" onclick="saveMem()">Додати</button></div>
+  </div>
+</div>
+
+<!-- MODAL EXPENSE -->
+<div class="ov" id="em">
+  <div class="modal">
+    <div class="mh"><div class="mt">Нова витрата</div><button class="mc" onclick="closeM('em')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="fg"><label class="fl">Опис</label><input class="fi" id="ed" placeholder="Наприклад: Продукти в Сільпо"/></div>
+    <div class="fg"><label class="fl">Сума (₴)</label><input class="fi" id="ea" type="number" placeholder="0.00" min="0" step="0.01"/></div>
+    <div class="fg"><label class="fl">Учасник</label><select class="fi" id="emb"></select></div>
+    <div class="fg"><label class="fl">Категорія</label><div class="catg" id="catg"></div></div>
+    <div class="fg"><label class="fl">Дата</label><input class="fi" id="edt" type="date"/></div>
+    <div class="mf"><button class="btn bw" onclick="closeM('em')">Скасувати</button><button class="btn bc" onclick="saveExp()">Додати</button></div>
+  </div>
+</div>
+
+<!-- MODAL BUDGET -->
+<div class="ov" id="bm">
+  <div class="modal">
+    <div class="mh"><div class="mt">Планування бюджету</div><button class="mc" onclick="closeM('bm')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="fg"><label class="fl">Загальний бюджет на місяць (₴)</label><input class="fi" id="bt" type="number" placeholder="0" min="0"/></div>
+    <div id="mbdg"></div>
+    <div class="mf"><button class="btn bw" onclick="closeM('bm')">Скасувати</button><button class="btn bc" onclick="saveBdg()">Зберегти</button></div>
+  </div>
+</div>
+
+<script>
+const CATS = {{ categories | tojson }};
+const CP = ['#FF6B6B','#4D96FF','#1ABC9C','#F4A535','#9B59B6','#6BCB77','#E67E22','#E91E8C'];
+const CI = {
+  food:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>`,
+  transport:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+  health:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
+  entertainment:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
+  clothing:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/></svg>`,
+  education:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+  utilities:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+  other:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`
+};
+const MN = ['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+
+let S={members:[],expenses:[],budget:{},month_budget:0};
+let cm=new Date().toISOString().slice(0,7);
+let am='all',af='all';
+let cc=null,mc2=null;
+const mch={};
+
+const f=n=>Math.round(Number(n)).toLocaleString('uk-UA')+' ₴';
+const ini=n=>(n||'?').trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+
+function chM(d){const[y,m]=cm.split('-').map(Number);const dt=new Date(y,m-1+d,1);cm=dt.toISOString().slice(0,7);load();}
+
+async function load(){
+  document.getElementById('ml').textContent=MN[+cm.split('-')[1]-1]+' '+cm.split('-')[0];
+  const r=await fetch('/api/data?month='+cm);S=await r.json();render();
+}
+
+function render(){rM();rSt();rCC();rRP();rMini();rEx();rBB();rF();}
+
+function gf(){let e=S.expenses;if(am!=='all')e=e.filter(x=>x.member_id===am);if(af!=='all')e=e.filter(x=>x.category===af);return e;}
+
+function rM(){
+  const el=document.getElementById('mlist');el.innerHTML='';
+  S.members.forEach(m=>{
+    const sp=S.expenses.filter(e=>e.member_id===m.id).reduce((s,e)=>s+Number(e.amount),0);
+    const d=document.createElement('div');d.className='mi'+(am===m.id?' active':'');
+    d.innerHTML=`<div class="av" style="background:${m.color}">${ini(m.name)}</div><div style="flex:1;min-width:0"><div class="mn">${m.name}</div><div class="ms">${f(sp)}</div></div><button class="mdel" onclick="dM('${m.id}',event)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+    d.onclick=()=>setAM(m.id);el.appendChild(d);
+  });
+}
+
+function setAM(id){am=id;render();}
+
+function rSt(){
+  const ex=gf();const tot=ex.reduce((s,e)=>s+Number(e.amount),0);const cnt=ex.length;
+  const avg=cnt?tot/cnt:0;const mx=ex.reduce((a,b)=>Number(a.amount||0)>Number(b.amount||0)?a:b,{amount:0});
+  document.getElementById('st').textContent=f(tot);document.getElementById('sc2').textContent=cnt;
+  document.getElementById('sa').textContent=f(avg);document.getElementById('smx').textContent=f(mx.amount||0);
+  document.getElementById('smc').textContent=CATS.find(c=>c.id===mx.category)?.name||'—';
+}
+
+function cdm(exp){const m={};exp.forEach(e=>{m[e.category]=(m[e.category]||0)+Number(e.amount);});return m;}
+
+function rCC(){
+  const ex=am==='all'?S.expenses:S.expenses.filter(e=>e.member_id===am);
+  const map=cdm(ex);const lb=[],dt=[],cl=[];
+  CATS.forEach((c,i)=>{if(map[c.id]){lb.push(c.name);dt.push(map[c.id]);cl.push(CP[i%CP.length]);}});
+  const tot=dt.reduce((a,b)=>a+b,0);document.getElementById('ccv').textContent=f(tot);
+  const ctx=document.getElementById('cc').getContext('2d');
+  if(cc)cc.destroy();
+  cc=new Chart(ctx,{type:'doughnut',data:{labels:lb,datasets:[{data:dt.length?dt:[1],backgroundColor:dt.length?cl:['#E5E9F2'],borderWidth:4,borderColor:'#fff',hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false},tooltip:{enabled:dt.length>0,callbacks:{label:c=>` ${c.label}: ${f(c.parsed)}`}}}}});
+  const catList=CATS.map((c,i)=>({...c,amt:map[c.id]||0,col:CP[i%CP.length]})).filter(c=>c.amt>0);
+  document.getElementById('cl').innerHTML=catList.map(c=>`<div class="lr"><div class="ld" style="background:${c.col}"></div><span>${c.name}</span><span class="lv">${f(c.amt)}</span></div>`).join('');
+}
+
+function rRP(){
+  const mv=document.getElementById('mv'),bv=document.getElementById('bv');
+  if(am==='all'){mv.style.display='';bv.style.display='none';rMC();}
+  else{mv.style.display='none';bv.style.display='';rMBV();}
+}
+
+function rMC(){
+  const lb=[],dt=[],cl=[];
+  S.members.forEach(m=>{const sp=S.expenses.filter(e=>e.member_id===m.id).reduce((s,e)=>s+Number(e.amount),0);if(sp>0){lb.push(m.name);dt.push(sp);cl.push(m.color);}});
+  document.getElementById('mcv').textContent=S.members.length;
+  const ctx=document.getElementById('mc').getContext('2d');
+  if(mc2)mc2.destroy();
+  mc2=new Chart(ctx,{type:'doughnut',data:{labels:lb,datasets:[{data:dt.length?dt:[1],backgroundColor:dt.length?cl:['#E5E9F2'],borderWidth:4,borderColor:'#fff',hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false},tooltip:{enabled:dt.length>0,callbacks:{label:c=>` ${c.label}: ${f(c.parsed)}`}}}}});
+  document.getElementById('ml2').innerHTML=S.members.map(m=>{const sp=S.expenses.filter(e=>e.member_id===m.id).reduce((s,e)=>s+Number(e.amount),0);return`<div class="lr"><div class="ld" style="background:${m.color}"></div><span>${m.name}</span><span class="lv">${f(sp)}</span></div>`;}).join('');
+}
+
+function rMBV(){
+  const m=S.members.find(x=>x.id===am);if(!m)return;
+  const sp=S.expenses.filter(e=>e.member_id===m.id).reduce((s,e)=>s+Number(e.amount),0);
+  const bdg=S.budget[m.id]||0;const rem=Math.max(0,bdg-sp);
+  const pct=bdg?Math.min(sp/bdg*100,100):0;const ov=bdg&&sp>bdg;
+  const bc=ov?'#FF6B6B':pct>75?'#F4A535':'#6BCB77';
+  document.getElementById('bvc').innerHTML=`
+    <div style="text-align:center;padding:10px 0 22px">
+      <div style="width:52px;height:52px;border-radius:50%;background:${m.color};display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff;margin:0 auto 10px">${ini(m.name)}</div>
+      <div style="font-size:16px;font-weight:700">${m.name}</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:3px">Витрачено ${f(sp)} з ${f(bdg)}</div>
+    </div>
+    <div style="background:var(--bg);border-radius:12px;padding:18px;margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+        <span style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em">Використано</span>
+        <span style="font-size:13px;font-weight:700;color:${bc}">${bdg?Math.round(pct)+'%':'—'}</span>
+      </div>
+      <div style="height:10px;background:var(--white);border-radius:100px;overflow:hidden;border:1px solid var(--border)">
+        <div style="height:100%;width:${pct}%;background:${bc};border-radius:100px;transition:width .5s"></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div style="background:var(--green-l);border-radius:12px;padding:16px;text-align:center">
+        <div style="font-size:10px;font-weight:700;color:#2E7D32;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Залишок</div>
+        <div style="font-size:20px;font-weight:700;color:#1B5E20">${f(rem)}</div>
+        <div style="font-size:11px;color:#388E3C;margin-top:3px">${bdg?'ще можна витратити':'бюджет не задано'}</div>
+      </div>
+      <div style="background:${ov?'var(--coral-l)':'var(--bg)'};border-radius:12px;padding:16px;text-align:center;border:1px solid ${ov?'#ffcdd2':'var(--border)'}">
+        <div style="font-size:10px;font-weight:700;color:${ov?'#B71C1C':'var(--text2)'};text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">${ov?'Перевищення':'Витрачено'}</div>
+        <div style="font-size:20px;font-weight:700;color:${ov?'#B71C1C':'var(--text)'}">${ov?f(sp-bdg):f(sp)}</div>
+        <div style="font-size:11px;color:${ov?'#C62828':'var(--text2)'};margin-top:3px">${ov?'понад бюджет':'цього місяця'}</div>
+      </div>
+    </div>`;
+}
+
+function rMini(){
+  const g=document.getElementById('mg');g.innerHTML='';
+  if(!S.members.length){g.innerHTML='<div style="color:var(--text2);font-size:14px;padding:10px">Додайте учасників</div>';return;}
+  S.members.forEach(m=>{
+    const ex=S.expenses.filter(e=>e.member_id===m.id);const tot=ex.reduce((s,e)=>s+Number(e.amount),0);
+    const map=cdm(ex);const lb=[],dt=[],cl=[];
+    CATS.forEach((c,i)=>{if(map[c.id]){lb.push(c.name);dt.push(map[c.id]);cl.push(CP[i%CP.length]);}});
+    const card=document.createElement('div');card.className='mmc';
+    card.innerHTML=`<div class="mmav" style="background:${m.color}">${ini(m.name)}</div><div class="mmn">${m.name}</div><div class="mmt">${f(tot)}</div><div class="mmw"><canvas id="mc3-${m.id}"></canvas><div class="mmc2"><div class="v">${f(tot).replace(' ₴','')}</div><div class="s">₴</div></div></div>`;
+    g.appendChild(card);
+    setTimeout(()=>{const cv=document.getElementById('mc3-'+m.id);if(!cv)return;if(mch[m.id])mch[m.id].destroy();mch[m.id]=new Chart(cv.getContext('2d'),{type:'doughnut',data:{labels:dt.length?lb:['Немає'],datasets:[{data:dt.length?dt:[1],backgroundColor:dt.length?cl:['#E5E9F2'],borderWidth:3,borderColor:'#fff',hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{enabled:dt.length>0,callbacks:{label:c=>` ${c.label}: ${f(c.parsed)}`}}}}});},50);
+  });
+}
+
+function rEx(){
+  const el=document.getElementById('el');const ex=gf().sort((a,b)=>b.date>a.date?1:-1);
+  if(!ex.length){el.innerHTML=`<div class="empty"><div class="eic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><p style="font-weight:600;color:var(--text);margin-bottom:4px">Витрат ще немає</p><p>Натисніть "+ Витрата" щоб додати</p></div>`;return;}
+  el.innerHTML=ex.map(e=>{
+    const cat=CATS.find(c=>c.id===e.category)||CATS[7];const ci=CATS.findIndex(c=>c.id===e.category);const col=CP[ci>-1?ci:7];
+    const mb=S.members.find(m=>m.id===e.member_id);const ico=CI[e.category]||CI.other;
+    return`<div class="ei"><div class="eci" style="background:${col}18;color:${col}">${ico}</div><div class="ein"><div class="ename">${e.description}</div><div class="emeta">${mb?`<span class="ebadge" style="background:${mb.color}18;color:${mb.color}">${ini(mb.name)} ${mb.name}</span>`:''}<span class="ebadge" style="background:${col}18;color:${col}">${cat.name}</span><span>${e.date}</span></div></div><div class="eamt">${f(e.amount)}</div><button class="edel" onclick="dE('${e.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button></div>`;
+  }).join('');
+}
+
+function rBB(){
+  const tot=S.expenses.reduce((s,e)=>s+Number(e.amount),0);const bdg=S.month_budget||0;
+  const pct=bdg?Math.min(tot/bdg*100,100):0;const ov=bdg&&tot>bdg;
+  document.getElementById('bs').textContent=f(tot);document.getElementById('bo').textContent='з '+f(bdg);
+  const bar=document.getElementById('bb');bar.style.width=pct+'%';
+  bar.style.background=ov?'var(--coral)':pct>75?'var(--amber)':'var(--green)';
+  document.getElementById('bp').textContent=bdg?Math.round(pct)+'%':'—';
+  document.getElementById('bl').textContent='залишок '+f(Math.max(0,bdg-tot));
+}
+
+function rF(){
+  const fp=document.getElementById('fps');const cats=[...new Set(S.expenses.map(e=>e.category))];
+  fp.innerHTML=`<button class="fp ${af==='all'?'active':''}" onclick="sF('all',this)">Всі</button>`
+    +cats.map(cid=>{const cat=CATS.find(c=>c.id===cid);return cat?`<button class="fp ${af===cid?'active':''}" onclick="sF('${cid}',this)">${cat.name}</button>`:''}).join('');
+}
+
+function sF(f2,btn){af=f2;document.querySelectorAll('.fp').forEach(b=>b.classList.remove('active'));btn.classList.add('active');rEx();}
+
+function openM(id){
+  if(id==='em'){
+    document.getElementById('emb').innerHTML=S.members.map(m=>`<option value="${m.id}">${ini(m.name)} ${m.name}</option>`).join('');
+    const cg=document.getElementById('catg');cg.innerHTML=CATS.map((c,i)=>`<div class="co ${i===0?'sel':''}" data-cat="${c.id}" onclick="selCat(this)"><svg viewBox="0 0 24 24" style="color:${CP[i%CP.length]}">${CI[c.id]||CI.other}</svg><span>${c.name}</span></div>`).join('');
+    document.getElementById('edt').value=cm+'-01';
+  }
+  if(id==='bm'){
+    document.getElementById('bt').value=S.month_budget||'';
+    document.getElementById('mbdg').innerHTML=S.members.map(m=>`<div class="fg"><label class="fl"><span style="display:inline-block;width:10px;height:10px;background:${m.color};border-radius:50%;margin-right:6px;vertical-align:middle"></span>${m.name} — ліміт (₴)</label><input class="fi" id="mb-${m.id}" type="number" placeholder="0" value="${S.budget[m.id]||''}"/></div>`).join('');
+  }
+  document.getElementById(id).classList.add('open');
+}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeM(o.id);}));
+
+function selC(el){document.querySelectorAll('.cs').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');upPrev();}
+function selCat(el){document.querySelectorAll('.co').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');}
+function upPrev(){const n=document.getElementById('mn').value.trim();const c=document.querySelector('.cs.sel')?.dataset.c||'#FF6B6B';const p=document.getElementById('ip');p.textContent=ini(n)||'?';p.style.background=c;}
+
+async function saveMem(){
+  const name=document.getElementById('mn').value.trim();if(!name)return;
+  const color=document.querySelector('.cs.sel')?.dataset.c||'#FF6B6B';
+  await fetch('/api/members',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,color})});
+  document.getElementById('mn').value='';closeM('mm');load();
+}
+async function dM(id,e){e.stopPropagation();if(!confirm('Видалити учасника та всі його витрати?'))return;await fetch('/api/members/'+id,{method:'DELETE'});if(am===id)am='all';load();}
+async function saveExp(){
+  const desc=document.getElementById('ed').value.trim();const amt=document.getElementById('ea').value;
+  const mid=document.getElementById('emb').value;const cat=document.querySelector('.co.sel')?.dataset.cat||'other';const dt=document.getElementById('edt').value;
+  if(!desc||!amt||!mid)return;
+  await fetch('/api/expenses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({description:desc,amount:Number(amt),member_id:mid,category:cat,date:dt})});
+  document.getElementById('ed').value='';document.getElementById('ea').value='';closeM('em');load();
+}
+async function dE(id){await fetch('/api/expenses/'+id,{method:'DELETE'});load();}
+async function saveBdg(){
+  const mb=Number(document.getElementById('bt').value)||0;const budget={};
+  S.members.forEach(m=>{const v=document.getElementById('mb-'+m.id);if(v&&v.value)budget[m.id]=Number(v.value);});
+  await fetch('/api/budget',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({month_budget:mb,budget})});
+  closeM('bm');load();
+}
+load();
+</script>
+</body>
+</html>
